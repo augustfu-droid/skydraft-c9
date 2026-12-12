@@ -1,0 +1,14 @@
+{
+  "name": "skydraft-c9",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "SkyDraft C9 — Cloud9 League of Legends Fearless Draft Management System & Macro Scouting Workbench (Cloud9 x JetBrains Sky's The Limit Hackathon 2026).",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "serve": "node scripts/dev-server.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

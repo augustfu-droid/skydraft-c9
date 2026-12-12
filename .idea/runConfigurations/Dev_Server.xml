@@ -1,0 +1,5 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="SkyDraft C9 Dev Server" type="NodeJSConfigurationType" path-to-js-file="scripts/dev-server.mjs" working-dir="$PROJECT_DIR$">
+    <method v="2" />
+  </configuration>
+</component>

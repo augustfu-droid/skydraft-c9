@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SkyDraft C9 — Cloud9 Fearless Draft &amp; Macro Scouting Workbench</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">C9</div>
+      <div>
+        <h1>SkyDraft C9</h1>
+        <p class="subtitle">Bo5 Fearless Draft Engine &amp; Macro Scouting · Cloud9 × JetBrains</p>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="matchup-picker">
+        <label for="blue-team-select">Blue</label>
+        <select id="blue-team-select"></select>
+        <span class="vs-pill">VS</span>
+        <label for="red-team-select">Red</label>
+        <select id="red-team-select"></select>
+      </div>
+
+      <span id="dataset-badge" class="badge badge-sample">SAMPLE PRO (GRID-SCHEMA)</span>
+      <button id="btn-export-dossier" class="btn btn-primary" type="button">Export Coach Dossier</button>
+    </div>
+  </header>
+
+  <nav class="tabbar" role="tablist">
+    <button class="tab active" data-tab="draft" role="tab" aria-selected="true">1. Live Fearless Bo5 Draft</button>
+    <button class="tab" data-tab="scouting" role="tab" aria-selected="false">2. Macro Scouting &amp; Pool Squeeze</button>
+    <button class="tab" data-tab="grid" role="tab" aria-selected="false">3. Official GRID Telemetry &amp; JSONL</button>
+    <button class="tab" data-tab="briefing" role="tab" aria-selected="false">4. Coach Dossier &amp; JetBrains Workflow</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: LIVE FEARLESS BO5 DRAFT -->
+    <section id="tab-draft" class="tab-panel active">
+      <div class="series-bar">
+        <div class="series-games" id="series-game-pills"></div>
+        <div class="series-actions">
+          <button id="btn-load-g3" class="btn btn-accent" type="button">Load Game 3 Fearless Scenario (20 Locked)</button>
+          <button id="btn-auto-step" class="btn btn-secondary" type="button">Auto-Sim Next Step</button>
+          <button id="btn-undo" class="btn btn-ghost" type="button">Undo</button>
+          <button id="btn-next-game" class="btn btn-secondary" type="button">Next Game (Swap Sides)</button>
+          <button id="btn-reset-game" class="btn btn-ghost" type="button">Reset Game</button>
+        </div>
+      </div>
+
+      <div class="winrate-banner">
+        <div class="wr-side wr-blue">
+          <span id="wr-blue-name" class="wr-team">Cloud9 (Blue)</span>
+          <strong id="wr-blue-pct" class="wr-pct">53.4%</strong>
+        </div>
+        <div class="wr-bar-wrap">
+          <div class="wr-bar">
+            <div id="wr-bar-blue" class="wr-fill-blue" style="width: 53.4%"></div>
+          </div>
+          <div id="step-indicator" class="step-indicator">Step 1/20 · Blue Ban 1 (BB1)</div>
+        </div>
+        <div class="wr-side wr-red">
+          <strong id="wr-red-pct" class="wr-pct">46.6%</strong>
+          <span id="wr-red-name" class="wr-team">FlyQuest (Red)</span>
+        </div>
+      </div>
+
+      <div class="draft-grid">
+        <!-- BLUE COLUMN -->
+        <aside class="side-col side-blue">
+          <h3 id="blue-col-title">Cloud9 · Blue Side</h3>
+          <div class="slot-group-label">Bans (5)</div>
+          <div id="blue-bans" class="ban-row"></div>
+          <div class="slot-group-label">Picks (5)</div>
+          <div id="blue-picks" class="pick-list"></div>
+          <div id="blue-squeeze-box" class="squeeze-box"></div>
+        </aside>
+
+        <!-- CENTER WORKBENCH -->
+        <div class="center-col">
+          <div class="card">
+            <div class="card-head">
+              <h3>Top AI Coach Recommendations</h3>
+              <span id="fearless-lock-count" class="pill-muted">0 Fearless Locked</span>
+            </div>
+            <div id="recommendations-list" class="rec-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Champion Pool (48 Pro Meta)</h3>
+              <div class="pool-filters">
+                <input id="champ-search" type="search" placeholder="Search champion..." />
+                <div id="role-filter-bar" class="role-pills"></div>
+              </div>
+            </div>
+            <div id="champion-grid" class="champ-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Live Draft Win-Rate Swing Curve &amp; Factor Breakdown</h3>
+              <span class="pill-muted">Deterministic 5-Factor Model</span>
+            </div>
+            <div id="winrate-chart-wrap" class="chart-wrap"></div>
+            <div id="breakdown-pills" class="breakdown-grid"></div>
+          </div>
+        </div>
+
+        <!-- RED COLUMN -->
+        <aside class="side-col side-red">
+          <h3 id="red-col-title">FlyQuest · Red Side</h3>
+          <div class="slot-group-label">Bans (5)</div>
+          <div id="red-bans" class="ban-row"></div>
+          <div class="slot-group-label">Picks (5)</div>
+          <div id="red-picks" class="pick-list"></div>
+          <div id="red-squeeze-box" class="squeeze-box"></div>
+        </aside>
+      </div>
+
+      <div class="card insights-card">
+        <div class="card-head">
+          <h3>Data-Backed "How to Win" Coaching Insights</h3>
+          <span class="pill-muted">Sample-Size Cited (n)</span>
+        </div>
+        <div id="insights-list" class="insights-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MACRO SCOUTING & POOL SQUEEZE -->
+    <section id="tab-scouting" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2 id="scouting-title">Opponent Macro Scouting &amp; Fearless Vulnerability</h2>
+          <div class="scout-controls">
+            <button id="btn-scout-opp" class="btn btn-primary" type="button">Scout Active Opponent</button>
+            <button id="btn-scout-c9" class="btn btn-secondary" type="button">Cloud9 Self-Scouting Mode</button>
+          </div>
+        </div>
+
+        <div class="scouting-grid">
+          <div class="card inner-card">
+            <h3>Summoner's Rift Early Macro &amp; Jungle Pathing Map</h3>
+            <p class="muted" id="macro-summary-line"></p>
+            <div id="rift-map-wrap" class="rift-wrap"></div>
+            <div id="macro-metrics-grid" class="metrics-row"></div>
+          </div>
+
+          <div class="card inner-card">
+            <h3>Per-Role Fearless Champion Pool Depth (S / A / B)</h3>
+            <p class="muted">Tracks which role runs out of S-tier comfort champions first in Game 3–5 Fearless Drafts.</p>
+            <div id="pool-matrix" class="pool-matrix"></div>
+            <h3 style="margin-top: 16px;">Signature Tendencies (Evidence-Backed)</h3>
+            <div id="tendency-cards" class="tendency-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: OFFICIAL GRID TELEMETRY & JSONL -->
+    <section id="tab-grid" class="tab-panel">
+      <div class="grid-layout">
+        <div class="card">
+          <h3>1. Live Official GRID Central Data GraphQL Connector</h3>
+          <p class="muted">Connects directly to <code>https://api-op.grid.gg/central-data/graphql</code> (LoL <code>titleId: 3</code>). Your API key stays strictly in browser memory and is never persisted.</p>
+          <div class="form-row">
+            <input id="grid-api-key" type="password" placeholder="Paste your GRID x-api-key (optional)" />
+            <button id="btn-grid-fetch" class="btn btn-primary" type="button">Query Live GRID Series</button>
+          </div>
+          <div id="grid-live-status" class="status-box muted">Ready. Enter a GRID key to query live LoL series, or use the offline JSONL importer on the right.</div>
+          <pre id="grid-graphql-preview" class="code-box"></pre>
+        </div>
+
+        <div class="card">
+          <h3>2. Official GRID Series State JSON / Event JSONL Importer</h3>
+          <p class="muted">Paste or load official GRID Series State JSON or newline-delimited Event JSONL logs to dynamically extract team pools &amp; win rates into Tabs 1–2.</p>
+          <div class="form-row">
+            <button id="btn-load-sample-jsonl" class="btn btn-accent" type="button">Load Sample Official GRID JSONL</button>
+            <button id="btn-parse-jsonl" class="btn btn-primary" type="button">Ingest &amp; Update Workbench</button>
+          </div>
+          <textarea id="grid-jsonl-input" rows="10" placeholder='Paste GRID Series State JSON or JSONL lines here...'></textarea>
+          <div id="grid-import-result" class="status-box muted">No telemetry imported yet. Click "Load Sample Official GRID JSONL" to test instant ingestion.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: COACH BRIEFING & JETBRAINS WORKFLOW -->
+    <section id="tab-briefing" class="tab-panel">
+      <div class="grid-layout">
+        <div class="card">
+          <div class="card-head">
+            <h3>Pre-Match Bo5 Coach Dossier (Zero Spreadsheet Chaos)</h3>
+            <div class="series-actions">
+              <button id="btn-copy-md" class="btn btn-primary" type="button">Copy Markdown</button>
+              <button id="btn-download-md" class="btn btn-secondary" type="button">Download .md</button>
+              <button id="btn-download-json" class="btn btn-ghost" type="button">Download .json</button>
+            </div>
+          </div>
+          <pre id="briefing-preview" class="code-box tall"></pre>
+        </div>
+
+        <div class="card">
+          <h3>Methodology &amp; JetBrains Engineering Workflow</h3>
+          <div class="method-block">
+            <h4>Why SkyDraft C9?</h4>
+            <p>Pro LoL coaches juggle 4–5 disconnected spreadsheets during Bo5 Fearless Draft prep. SkyDraft C9 unifies Bo5 Fearless lockouts, live logistic win-probability swings, per-role pool squeeze detection, Summoner's Rift early-game pathing telemetry, and official GRID JSONL ingestion in one zero-backend browser workbench.</p>
+            <h4>Transparent 5-Factor Deterministic Model</h4>
+            <ul>
+              <li><strong>Side Advantage</strong>: Blue baseline + historical Blue/Red team split.</li>
+              <li><strong>Meta &amp; Player Comfort</strong>: Pro base win-rate + S/A/B comfort tier weight.</li>
+              <li><strong>Synergy &amp; Damage Balance</strong>: Proven duo synergies + AD/AP &amp; engage completeness checks.</li>
+              <li><strong>Direct Counter Matchups</strong>: Lane &amp; comp counter adjustments.</li>
+              <li><strong>Fearless Pool Squeeze</strong>: Escalating Game 2–5 penalty as a team's S-tier role pool shrinks.</li>
+            </ul>
+            <h4>JetBrains WebStorm 2026.3.1 Integration</h4>
+            <p>Built and statically inspected with <strong>JetBrains WebStorm 2026.3.1</strong> (committed <code>.idea/</code> project modules, inspection profile, and Node test/server run configurations). See <a href="https://github.com/augustfu-droid/skydraft-c9/blob/main/AI_SHOWCASE.md" target="_blank" rel="noopener"><code>AI_SHOWCASE.md</code></a> for our full AI-powered JetBrains workflow story.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>SkyDraft C9 · Built for Cloud9 × JetBrains Sky's The Limit Hackathon 2026 · MIT Open Source</span>
+    <span>Zero-PII · 100% Client-Side Deterministic Engine</span>
+  </footer>
+
+  <script type="module" src="./src/app.mjs"></script>
+</body>
+</html>

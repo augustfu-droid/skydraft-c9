@@ -1,0 +1,5 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Run SkyDraft C9 Tests" type="NodeJSConfigurationType" path-to-js-file="test/skydraft.test.mjs" working-dir="$PROJECT_DIR$" node-parameters="--test">
+    <method v="2" />
+  </configuration>
+</component>
