@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { CHAMPIONS, TEAMS } from '../src/data/pro-dataset.mjs';
 import {
@@ -22,6 +25,7 @@ import {
   SAMPLE_GRID_JSONL,
   buildGridSeriesQuery,
   fetchGridSeries,
+  parseGridMetaCsv,
   parseGridTelemetryPayload,
 } from '../src/core/grid-connector.mjs';
 import { buildCoachBriefingJson, buildCoachBriefingMarkdown } from '../src/core/briefing-export.mjs';
@@ -157,11 +161,12 @@ test('14. fetchGridSeries rejects empty API key cleanly without leaking secrets'
   await assert.rejects(() => fetchGridSeries({ apiKey: '' }), /GRID API key is required/i);
 });
 
-test('15. parseGridTelemetryPayload parses official GRID Series State + Event JSONL and tolerates malformed lines', () => {
+test('15. parseGridTelemetryPayload parses official GRID envelope JSONL, extracts objectives, and tolerates malformed lines', () => {
   const withNoise = `${SAMPLE_GRID_JSONL}\n{not valid json}\n`;
   const parsed = parseGridTelemetryPayload(withNoise);
   assert.equal(parsed.gamesParsed, 2);
-  assert.equal(parsed.eventsParsed, 2);
+  assert.equal(parsed.eventsParsed, 4);
+  assert.equal(parsed.officialEnvelopeMode, true);
   assert.equal(parsed.malformedLines, 1);
   assert.equal(parsed.teamsCount, 2);
   assert.ok(parsed.importedTeams.shopifyrebellion, 'Must normalize imported Shopify Rebellion team');
@@ -169,6 +174,9 @@ test('15. parseGridTelemetryPayload parses official GRID Series State + Event JS
     parsed.importedTeams.shopifyrebellion.pools.Jungle.S.includes('sejuani'),
     'Must extract Sejuani into Jungle S-tier from GRID telemetry'
   );
+  assert.equal(parsed.importedTeams.cloud9.shortName, 'C9');
+  assert.equal(parsed.importedTeams.cloud9.macro.earlyObjectivePriority.voidgrubsPct, 50);
+  assert.equal(parsed.importedTeams.cloud9.macro.firstBloodPct, 50);
 });
 
 test('16. Coach Briefing Markdown & JSON exports contain draft state, insights, and Zero-PII', () => {
@@ -182,4 +190,150 @@ test('16. Coach Briefing Markdown & JSON exports contain draft state, insights, 
   assert.equal(json.gameNumber, 3);
   assert.equal(json.fearlessLockedCount, 20);
   assert.equal(/[A-Za-z]:\\Users\\|\/(?:Users|home)\/|@gmail\.com/i.test(md + JSON.stringify(json)), false);
+});
+
+test('17. Multi-envelope GRID feed deduplicates repeated includesFullState and ignores trailing empty grid-ended-feed state', () => {
+  const feed = [
+    JSON.stringify({
+      seriesId: '99001',
+      sequenceNumber: 1,
+      events: [{ type: 'grid-started-feed', includesFullState: true, seriesState: { id: '99001', valid: true, games: [] } }],
+    }),
+    JSON.stringify({
+      seriesId: '99001',
+      sequenceNumber: 2,
+      events: [
+        {
+          type: 'series-started-game',
+          includesFullState: true,
+          seriesState: {
+            id: '99001',
+            valid: true,
+            games: [
+              {
+                id: 'g1',
+                sequenceNumber: 1,
+                teams: [{ id: '1', name: 'Cloud9', side: 'blue', won: false, players: [{ character: { name: 'Vi' } }] }],
+              },
+            ],
+          },
+        },
+      ],
+    }),
+    JSON.stringify({
+      seriesId: '99001',
+      sequenceNumber: 3,
+      events: [
+        {
+          type: 'series-ended-game',
+          includesFullState: true,
+          seriesState: {
+            id: '99001',
+            valid: true,
+            finished: true,
+            games: [
+              {
+                id: 'g1',
+                sequenceNumber: 1,
+                teams: [
+                  {
+                    id: '1',
+                    name: 'Cloud9',
+                    side: 'blue',
+                    won: true,
+                    firstKill: true,
+                    moneyDifference: 4200,
+                    objectives: [
+                      { type: 'slayVoidGrub', completionCount: 6, completedFirst: true },
+                      { type: 'slayChemtechDrake', completionCount: 3, completedFirst: true },
+                    ],
+                    players: [{ character: { name: 'Vi' } }, { character: { name: 'Azir' } }],
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      ],
+    }),
+    JSON.stringify({
+      seriesId: '99001',
+      sequenceNumber: 4,
+      events: [{ type: 'grid-ended-feed', includesFullState: true, seriesState: {} }],
+    }),
+  ].join('\n');
+
+  const parsed = parseGridTelemetryPayload(feed);
+  assert.equal(parsed.gamesParsed, 1, 'Repeated includesFullState snapshots must never double-count');
+  assert.equal(parsed.importedTeams.cloud9.sampleGames, 1);
+  assert.equal(parsed.importedTeams.cloud9.macro.earlyObjectivePriority.voidgrubsPct, 100);
+  assert.equal(parsed.importedTeams.cloud9.macro.earlyObjectivePriority.firstDragonPct, 100);
+  assert.equal(parsed.importedTeams.cloud9.macro.firstBloodPct, 100);
+  assert.equal(parsed.importedTeams.cloud9.macro.avgGoldDiff15, 4200);
+});
+
+test('18. Invalid GRID session (valid: false) is strictly excluded per Cloud9 AGENTS.md contract', () => {
+  const invalidFeed = JSON.stringify({
+    seriesId: 'bad-99',
+    sequenceNumber: 1,
+    events: [
+      {
+        type: 'series-ended-game',
+        includesFullState: true,
+        seriesState: {
+          id: 'bad-99',
+          valid: false,
+          games: [{ id: 'g1', sequenceNumber: 1, teams: [{ id: '1', name: 'TestTeam', side: 'blue', won: true }] }],
+        },
+      },
+    ],
+  });
+  const parsed = parseGridTelemetryPayload(invalidFeed);
+  assert.equal(parsed.invalidSessionsSkipped, 1);
+  assert.equal(parsed.gamesParsed, 0);
+  assert.equal(parsed.teamsCount, 0);
+});
+
+test('19. parseGridMetaCsv parses official meta/games.csv + meta/rosters.csv and filters out val & invalid sessions', () => {
+  const gamesCsv = [
+    'title,series_id,game_id,game_number,map,patch,started_at,finished,winner_team_id,team1_id,team1_name,team1_side,team1_score,team2_id,team2_name,team2_side,team2_score,session,session_valid',
+    'val,100,v1,1,Ascent,9.0,2026-01-01T00:00:00Z,true,t1,t1,Cloud9,attack,13,t2,Sentinels,defend,9,1,true',
+    'lol,200,g1,1,Summoners Rift,15.2,2026-01-24T18:00:00Z,true,c9id,c9id,Cloud9,blue,1,tlid,Team Liquid,red,0,1,true',
+    'lol,201,g2,1,Summoners Rift,15.2,2026-01-25T18:00:00Z,true,tlid,c9id,Cloud9,blue,0,tlid,Team Liquid,red,1,1,false',
+  ].join('\n');
+  const rostersCsv = [
+    'title,series_id,game_id,game_number,team_id,team_name,side,player_id,player_name,character_id,character_name,participation_status,session',
+    'val,100,v1,1,t1,Cloud9,attack,p1,OXY,c1,Jett,active,1',
+    'lol,200,g1,1,c9id,Cloud9,blue,p2,Blaber,ch1,Vi,active,1',
+    'lol,200,g1,1,tlid,Team Liquid,red,p3,UmTi,ch2,Sejuani,active,1',
+    'lol,201,g2,1,c9id,Cloud9,blue,p2,Blaber,ch3,Maokai,active,1',
+  ].join('\n');
+
+  const parsed = parseGridMetaCsv({ gamesCsv, rostersCsv });
+  assert.equal(parsed.gamesParsed, 1);
+  assert.ok(parsed.invalidRowsSkipped >= 3);
+  assert.equal(parsed.teamsCount, 2);
+  assert.equal(parsed.importedTeams.cloud9.sideWinRate.blue, 100);
+  assert.ok(parsed.importedTeams.cloud9.pools.Jungle.S.includes('vi'));
+  assert.ok(parsed.importedTeams.teamliquid.pools.Jungle.S.includes('sejuani'));
+});
+
+test('20. Repository .gitignore enforces Cloud9 GRID data non-redistribution rules and contains zero .zst/.jsonl files', () => {
+  const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const gitignore = fs.readFileSync(path.join(rootDir, '.gitignore'), 'utf8');
+  assert.match(gitignore, /stl-hackathon-2026-grid-starter\//);
+  assert.match(gitignore, /\*\.zst/);
+  assert.match(gitignore, /\*\.jsonl/);
+
+  const walk = (dir) => {
+    const hits = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === '.git' || entry.name === 'node_modules') continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) hits.push(...walk(full));
+      else if (/\.(zst|jsonl)$/i.test(entry.name)) hits.push(full);
+    }
+    return hits;
+  };
+  assert.deepEqual(walk(rootDir), [], 'Repository must never contain licensed .zst or .jsonl data files');
 });

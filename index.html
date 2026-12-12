@@ -175,14 +175,17 @@
         </div>
 
         <div class="card">
-          <h3>2. Official GRID Series State JSON / Event JSONL Importer</h3>
-          <p class="muted">Paste or load official GRID Series State JSON or newline-delimited Event JSONL logs to dynamically extract team pools &amp; win rates into Tabs 1–2.</p>
+          <h3>2. Official GRID Starter Repo Importer (<code>events_*_grid.jsonl</code> &amp; <code>meta/*.csv</code>)</h3>
+          <p class="muted">100% client-side in browser memory—select decompressed <code>events_*_grid.jsonl</code> feeds or <code>meta/games.csv</code> + <code>meta/rosters.csv</code> from your local <code>stl-hackathon-2026-grid-starter</code> clone, or load the official-envelope sample below. Zero data leaves your machine.</p>
+          <div class="form-row">
+            <input id="grid-file-input" type="file" accept=".jsonl,.json,.csv" multiple />
+          </div>
           <div class="form-row">
             <button id="btn-load-sample-jsonl" class="btn btn-accent" type="button">Load Sample Official GRID JSONL</button>
             <button id="btn-parse-jsonl" class="btn btn-primary" type="button">Ingest &amp; Update Workbench</button>
           </div>
-          <textarea id="grid-jsonl-input" rows="10" placeholder='Paste GRID Series State JSON or JSONL lines here...'></textarea>
-          <div id="grid-import-result" class="status-box muted">No telemetry imported yet. Click "Load Sample Official GRID JSONL" to test instant ingestion.</div>
+          <textarea id="grid-jsonl-input" rows="9" placeholder='Paste official GRID Event JSONL envelopes or Series State JSON here...'></textarea>
+          <div id="grid-import-result" class="status-box muted">No telemetry imported yet. Select local starter-repo files or click "Load Sample Official GRID JSONL".</div>
         </div>
       </div>
     </section>
@@ -215,8 +218,8 @@
               <li><strong>Direct Counter Matchups</strong>: Lane &amp; comp counter adjustments.</li>
               <li><strong>Fearless Pool Squeeze</strong>: Escalating Game 2–5 penalty as a team's S-tier role pool shrinks.</li>
             </ul>
-            <h4>JetBrains WebStorm 2026.3.1 Integration</h4>
-            <p>Built and statically inspected with <strong>JetBrains WebStorm 2026.3.1</strong> (committed <code>.idea/</code> project modules, inspection profile, and Node test/server run configurations). See <a href="https://github.com/augustfu-droid/skydraft-c9/blob/main/AI_SHOWCASE.md" target="_blank" rel="noopener"><code>AI_SHOWCASE.md</code></a> for our full AI-powered JetBrains workflow story.</p>
+            <h4>Official GRID Starter Kit &amp; JetBrains WebStorm Integration</h4>
+            <p>Supports official <code>cloud9esports/stl-hackathon-2026-grid-starter</code> JSONL envelopes (<code>includesFullState</code> deduplication, <code>valid</code> session filtering, <code>objectives[]</code> macro extraction) and <code>meta/games.csv</code> + <code>meta/rosters.csv</code>—strictly client-side with zero licensed data committed. Built with <strong>JetBrains WebStorm 2026.3.1</strong> (committed <code>.idea/</code> configs, <code>20/20</code> passing tests). See <a href="https://github.com/augustfu-droid/skydraft-c9/blob/main/AI_SHOWCASE.md" target="_blank" rel="noopener"><code>AI_SHOWCASE.md</code></a>.</p>
           </div>
         </div>
       </div>

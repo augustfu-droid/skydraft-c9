@@ -4,8 +4,21 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+# Sky's The Limit 2026 hackathon data: licensed, must not be committed
+stl-hackathon-2026-grid-starter/
+*.zst
+*.jsonl
+lol/
+val/
+val-ability-supplements/
+meta/
+series.csv
+.local-grid-cache/
 demo/*.mp4
 demo/*.mp3
+demo/*.png
+demo/*.wav
+demo/concat.txt
 .idea/workspace.xml
 .idea/usage.statistics.xml
 .idea/shelf/

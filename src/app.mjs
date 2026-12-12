@@ -16,6 +16,7 @@ import {
 import {
   buildGridSeriesQuery,
   fetchGridSeries,
+  parseGridMetaCsv,
   parseGridTelemetryPayload,
   SAMPLE_GRID_JSONL,
 } from './core/grid-connector.mjs';
@@ -484,7 +485,54 @@ function bindEvents() {
 
   $('btn-load-sample-jsonl').addEventListener('click', () => {
     $('grid-jsonl-input').value = SAMPLE_GRID_JSONL;
-    $('grid-import-result').textContent = 'Sample official GRID Series State + Event JSONL loaded. Click "Ingest & Update Workbench".';
+    $('grid-import-result').textContent = 'Sample official GRID envelope JSONL loaded (includesFullState + objectives[]). Click "Ingest & Update Workbench".';
+  });
+
+  const applyImportedTeams = (importedTeams, summaryMsg) => {
+    teamsRegistry = { ...teamsRegistry, ...importedTeams };
+    const importedIds = Object.keys(importedTeams);
+    const blueId = importedTeams.cloud9 ? 'cloud9' : 'c9';
+    const oppId = importedIds.find((id) => id !== 'c9' && id !== 'cloud9') || 'fly';
+    series = createSeriesState({ blueTeamId: blueId, redTeamId: oppId, teamsMap: teamsRegistry });
+    series.datasetMode = 'LIVE_GRID_TELEMETRY';
+    populateTeamSelects();
+    $('grid-import-result').textContent = summaryMsg;
+    renderAll();
+  };
+
+  $('grid-file-input').addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    const out = $('grid-import-result');
+    try {
+      const csvFiles = files.filter((f) => f.name.toLowerCase().endsWith('.csv'));
+      if (csvFiles.length > 0) {
+        let gamesCsv = '';
+        let rostersCsv = '';
+        for (const f of csvFiles) {
+          const text = await f.text();
+          const lower = f.name.toLowerCase();
+          if (lower.includes('game') || text.slice(0, 200).includes('winner_team_id')) gamesCsv = text;
+          else if (lower.includes('roster') || text.slice(0, 200).includes('character_name')) rostersCsv = text;
+        }
+        const parsed = parseGridMetaCsv({ gamesCsv, rostersCsv });
+        applyImportedTeams(
+          parsed.importedTeams,
+          `Ingested official GRID meta CSV (${parsed.gamesParsed} valid LoL games, ${parsed.invalidRowsSkipped} non-LoL/invalid rows skipped). Loaded ${parsed.teamsCount} teams into Tabs 1-2!`
+        );
+      } else {
+        const chunks = [];
+        for (const f of files) chunks.push(await f.text());
+        const combined = chunks.join('\n');
+        const parsed = parseGridTelemetryPayload(combined);
+        applyImportedTeams(
+          parsed.importedTeams,
+          `Ingested ${files.length} local GRID file(s): ${parsed.gamesParsed} games, ${parsed.eventsParsed} events (${parsed.invalidSessionsSkipped} invalid session(s) skipped). Loaded ${parsed.teamsCount} team profile(s)!`
+        );
+      }
+    } catch (err) {
+      out.textContent = `Local file import error: ${err.message}`;
+    }
   });
 
   $('btn-parse-jsonl').addEventListener('click', () => {
@@ -492,14 +540,10 @@ function bindEvents() {
     const out = $('grid-import-result');
     try {
       const parsed = parseGridTelemetryPayload(raw);
-      teamsRegistry = { ...teamsRegistry, ...parsed.importedTeams };
-      const importedIds = Object.keys(parsed.importedTeams);
-      const oppId = importedIds.find((id) => id !== 'c9') || 'fly';
-      series = createSeriesState({ blueTeamId: 'c9', redTeamId: oppId, teamsMap: teamsRegistry });
-      series.datasetMode = 'LIVE_GRID_TELEMETRY';
-      populateTeamSelects();
-      out.textContent = `Ingested ${parsed.recordsParsed} record(s) (${parsed.gamesParsed} games, ${parsed.eventsParsed} events, ${parsed.malformedLines} skipped). Loaded ${parsed.teamsCount} team profile(s) into Live Draft & Macro Scouting!`;
-      renderAll();
+      applyImportedTeams(
+        parsed.importedTeams,
+        `Ingested ${parsed.recordsParsed} envelope(s) (${parsed.gamesParsed} games, ${parsed.eventsParsed} events, ${parsed.invalidSessionsSkipped} invalid skipped, ${parsed.malformedLines} malformed). Loaded ${parsed.teamsCount} team profile(s) with real GRID objectives into Tabs 1-2!`
+      );
     } catch (err) {
       out.textContent = `Parse error: ${err.message}`;
     }

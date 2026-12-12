@@ -20,9 +20,10 @@
 3. **Macro Scouting & Cloud9 Self-Scouting (`Tab 2`)**:
    - Interactive **SVG Summoner's Rift Tactical Map** showing Jungle First-Clear pathing splits (`Bot→Top %`, `Top→Bot %`, `Invade %`), Voidgrub vs First Dragon priority rings, and early vision/ward hotspots.
    - **Per-Role Fearless Vulnerability Matrix** highlighting which opponent role runs out of `S`-tier comfort picks first in Game 3–5, plus a 1-click **Cloud9 Self-Scouting Mode**.
-4. **Official GRID Telemetry Connector & Offline JSONL Importer (`Tab 3`)**:
+4. **Official GRID Starter Repo & Telemetry Importer (`Tab 3`)**:
    - Real GraphQL client targeting `https://api-op.grid.gg/central-data/graphql` (LoL `titleId: 3`, `x-api-key` kept strictly in memory).
-   - Resilient parser for official GRID **Series State JSON** and **Event JSONL** logs (`team-picked-character`, `team-banned-character`), plus a 1-click **"Load Sample Official GRID JSONL"** button so judges without a GRID key can verify live telemetry ingestion immediately.
+   - 100% aligned with Cloud9's official [`stl-hackathon-2026-grid-starter`](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter) contract: parses multi-envelope `events_*_grid.jsonl` feeds (deduplicating repeated `includesFullState` snapshots, skipping `valid: false` sessions, extracting real `objectives[]` Voidgrubs/Drakes/Herald/Scuttlers, `firstKill`, and `moneyDifference`) AND official `meta/games.csv` + `meta/rosters.csv` via a 100% client-side local file picker.
+   - Strict license compliance: `.gitignore` blocks all licensed `.zst`/`.jsonl`/`meta/` files, and zero licensed starter data is ever committed or redistributed. Optional local CLI helper `scripts/ingest-grid-local.mjs` reads `$STL_DATA_DIR` (`../stl-hackathon-2026-grid-starter`) into gitignored `.local-grid-cache/`.
 5. **One-Click Bo5 Coach Dossier Export (`Tab 4`)**:
    - Exports a clean, Zero-PII Markdown or JSON pre-match coach briefing packet summarizing draft state, data-backed "How to Win" insights (citing sample size `n`), recommended actions, and Fearless pool alerts.
 
@@ -39,8 +40,11 @@
 ## Run Locally & Verify
 
 ```bash
-# Run all 16 deterministic unit tests (Node.js >= 20, zero npm dependencies)
+# Run all 20 deterministic unit tests (Node.js >= 20, zero npm dependencies)
 npm test
+
+# Optional: index a local clone of stl-hackathon-2026-grid-starter (kept outside repo)
+STL_DATA_DIR=../stl-hackathon-2026-grid-starter node scripts/ingest-grid-local.mjs
 
 # Start local dev server at http://127.0.0.1:4173/
 npm run serve
