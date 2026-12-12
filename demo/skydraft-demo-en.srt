@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:12,408
+Welcome judges! This is SkyDraft C9, a zero-backend League of Legends Fearless Draft and macro scouting workbench built for the Cloud9 by JetBrains Sky's The Limit Hackathon.
+
+2
+00:00:12,758 --> 00:00:28,622
+Pro coaching staffs juggle four to five spreadsheets during Best-of-Five Fearless Drafts. Clicking Load Game 3 Fearless Scenario locks twenty prior picks with red Game 1 and Game 2 badges, exposing role squeeze across every lane.
+
+3
+00:00:28,972 --> 00:00:43,156
+As we step through the official twenty-step pro draft, our deterministic five-factor engine evaluates every legal champion in real time, plotting the live win-rate swing curve and citing sample-size-backed How to Win coaching insights.
+
+4
+00:00:43,506 --> 00:00:58,218
+Switching to Tab 2: Macro Scouting renders an interactive Summoner's Rift tactical map with early jungle pathing splits, ward hotspots, Voidgrub versus First Dragon priority, and a Per-Role Fearless Vulnerability Matrix.
+
+5
+00:00:58,568 --> 00:01:10,184
+With one click, coaches can also toggle Cloud9 Self-Scouting Mode to audit Cloud9's own Game 1 tendencies, side win rates, and S-tier comfort depth before series day.
+
+6
+00:01:10,534 --> 00:01:29,302
+Tab 3 connects directly to the official GRID Central Data GraphQL API with memory-only keys, and natively supports Cloud9's official hackathon starter repo—both multi-envelope JSONL feeds and meta CSV tables—strictly in browser memory.
+
+7
+00:01:29,652 --> 00:01:46,500
+Loading and ingesting an official-envelope GRID feed flips the header badge to Live GRID Telemetry, deduplicating full-state snapshots, filtering invalid sessions, and extracting real Voidgrub, Dragon, and First Blood metrics into Tabs 1 and 2.
+
+8
+00:01:46,850 --> 00:02:05,642
+Finally, Tab 4 exports a Zero-PII Markdown or JSON Bo5 Coach Dossier in one click. Built with JetBrains WebStorm and twenty passing zero-dependency tests, SkyDraft C9 is MIT open source and live on GitHub Pages. Thanks for watching!

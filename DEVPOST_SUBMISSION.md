@@ -35,9 +35,21 @@ Pro League of Legends coaching staffs currently stitch together 4–5 separate s
 
 ---
 
-## Under-3-Minute Demo Video Script (YouTube Public)
-- **0:00–0:25**: Hook — show how Bo5 Fearless Draft turns 10-ban/10-pick prep into a shrinking-pool puzzle across Games 3–5. Open `https://augustfu-droid.github.io/skydraft-c9/`.
-- **0:25–1:15**: Click **Load Game 3 Fearless Scenario (20 Locked)** — show 20 prior picks locked with red Game 1/2 badges, click Top AI Coach Recommendations (`+Δ%`), and watch the live SVG Win-Rate Swing Curve and data-backed "How to Win" insights update in real time.
-- **1:15–1:55**: Switch to **Tab 2 (Macro Scouting)** — walk through the SVG Summoner's Rift jungle pathing map, Per-Role Fearless Vulnerability Matrix, and toggle **Cloud9 Self-Scouting Mode**.
-- **1:55–2:30**: Switch to **Tab 3 (Official GRID Telemetry)** — click **Load Sample Official GRID JSONL** → **Ingest & Update Workbench**, showing the header badge flip to `LIVE GRID TELEMETRY` and new team profiles auto-populate in Tabs 1–2.
-- **2:30–2:55**: Switch to **Tab 4 (Coach Dossier & JetBrains Workflow)** — show Markdown export, `.idea/` WebStorm setup, `AI_SHOWCASE.md`, and `20/20` passing tests.
+## Under-3-Minute Demo Video (Ready for YouTube Public Upload)
+- **Local File**: `demo/skydraft-demo-final.mp4` (`1280×720`, H.264 + AAC, **`126.07s` / `2m 06s`**, **`4.70 MB`**, `edge-tts` `en-US-AriaNeural` English narration + synced burned-in English subtitles `demo/skydraft-demo-en.srt`, visually verified Zero-PII).
+- **Suggested YouTube Title**: `SkyDraft C9 — Cloud9 LoL Fearless Draft & GRID Macro Scouting Workbench (Cloud9 x JetBrains Hackathon 2026)`
+- **Suggested YouTube Description**:
+  ```text
+  SkyDraft C9 is a 100% browser-native League of Legends Bo5 Fearless Draft simulator, live 5-factor win-rate swing engine, Summoner's Rift macro scouting map, and official GRID telemetry importer built for the Cloud9 x JetBrains: Sky's The Limit Hackathon 2026 (Category 2: LoL).
+
+  - Live Demo: https://augustfu-droid.github.io/skydraft-c9/
+  - Open-Source Repo (MIT, 20/20 passing tests): https://github.com/augustfu-droid/skydraft-c9
+  - AI-Powered JetBrains Workflow Story: https://github.com/augustfu-droid/skydraft-c9/blob/main/AI_SHOWCASE.md
+  ```
+
+### Segment Breakdown (`2m 06s` total)
+- **0:00–0:29**: Hook + **Load Game 3 Fearless Scenario (20 Locked)** — 20 prior picks locked with red Game 1/2 badges & role squeeze.
+- **0:29–0:44**: Live 20-step pro draft + deterministic 5-factor SVG Win-Rate Swing Curve & sample-size-cited (`n`) "How to Win" insights.
+- **0:44–1:11**: **Tab 2 (Macro Scouting)** — Summoner's Rift SVG jungle pathing map, Per-Role Fearless Vulnerability Matrix, and **Cloud9 Self-Scouting Mode**.
+- **1:11–1:47**: **Tab 3 (Official GRID Telemetry)** — GraphQL connector + local `stl-hackathon-2026-grid-starter` file picker (`events_*_grid.jsonl` + `meta/*.csv`), flipping to `LIVE GRID TELEMETRY` with real Voidgrub/Dragon/First Blood objectives.
+- **1:47–2:06**: **Tab 4 (Coach Dossier & JetBrains Workflow)** — 1-click Markdown/JSON export, `.idea/` WebStorm setup, `AI_SHOWCASE.md`, and `20/20` passing tests.
