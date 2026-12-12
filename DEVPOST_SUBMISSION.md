@@ -1,6 +1,8 @@
 # Devpost Submission Kit — Cloud9 × JetBrains: Sky's The Limit Hackathon 2026 (`$25,000` Pool)
 
 - **Hackathon Portal**: `https://cloud9.devpost.com/`
+- **Devpost Draft (`4/5` Green Checkmarks, Ready for Final Submit)**: `https://devpost.com/submit-to/31571-cloud9-x-jetbrains-sky-s-the-limit-hackathon-2026/manage/submissions/1346442-skydraft-c9/finalization`
+- **Public YouTube Demo (`2m 06s`, Verified `HTTP 200`)**: `https://www.youtube.com/watch?v=NYWQaVXm4c4`
 - **Deadline**: `2027-01-12 @ 11:00am PT` (Winners announced ~`2027-02-08`)
 - **Main Category**: **Category 2 (LoL) — Macro Scouting & Draft Management System** (`$6,000` 1st + GDC 2027 Trip / `$2,000` 2nd)
 - **Bonus Prize**: **Best AI-Powered Workflow Story** (`$1,000` + 1-yr JetBrains All Products Pack) — Link: `https://github.com/augustfu-droid/skydraft-c9/blob/main/AI_SHOWCASE.md`
